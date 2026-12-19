@@ -1,0 +1,18 @@
+# Downloaded Wikipedia dumps and generated corpus partitions
+/data/amharic_wikipedia_train.txt
+/data/amharic_wikipedia_heldout.txt
+/data/*wikipedia*.txt
+/data/*wiki*.xml*
+/data/*wiki*.bz2
+/data/*-pages-articles*.xml*
+/data/*-pages-articles*.bz2
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/

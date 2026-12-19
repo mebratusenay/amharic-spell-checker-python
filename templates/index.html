@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amharic Spell Checker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #172033;
+      background: #f3f5f9;
+    }
+
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    h1 { margin-bottom: 0.4rem; }
+    .intro, .hint { color: #526078; }
+
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      padding: 1rem;
+      border: 1px solid #aeb8c9;
+      border-radius: 8px;
+      background: white;
+      font: 1.15rem/1.7 system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    #check-button {
+      margin: 0.8rem 0 1.5rem;
+      padding: 0.65rem 1.1rem;
+      border: 0;
+      border-radius: 6px;
+      color: white;
+      background: #2457c5;
+      cursor: pointer;
+    }
+
+    #check-button:disabled { opacity: 0.65; cursor: wait; }
+
+    #checked-text, #suggestion-panel {
+      padding: 1rem;
+      border: 1px solid #d5dbe6;
+      border-radius: 8px;
+      background: white;
+    }
+
+    #checked-text {
+      min-height: 3rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 1.15rem;
+      line-height: 1.9;
+    }
+
+    .misspelling {
+      padding: 0;
+      border: 0;
+      border-bottom: 2px wavy #c83232;
+      color: inherit;
+      background: #fff0ef;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .misspelling:focus-visible {
+      outline: 2px solid #2457c5;
+      outline-offset: 2px;
+    }
+
+    #suggestion-panel { margin-top: 1rem; }
+    #suggestion-panel h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    #suggestion-list { margin: 0; padding-inline-start: 1.5rem; }
+    #status { min-height: 1.5rem; color: #526078; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Amharic Spell Checker</h1>
+    <p class="intro">Paste text to check spelling. Select an underlined word to see suggestions.</p>
+    <form id="spellcheck-form">
+      <label for="text-input">Amharic text</label>
+      <textarea id="text-input" lang="am" dir="auto" spellcheck="false"
+        placeholder="Paste Amharic text here..."></textarea>
+      <div>
+        <button id="check-button" type="submit">Check spelling</button>
+      </div>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section aria-label="Checked text">
+      <h2>Results</h2>
+      <div id="checked-text" dir="auto"></div>
+    </section>
+    <section id="suggestion-panel" aria-live="polite" hidden>
+      <h2 id="suggestion-title"></h2>
+      <p id="no-suggestions" hidden>No suggestions available.</p>
+      <ul id="suggestion-list"></ul>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("spellcheck-form");
+    const input = document.getElementById("text-input");
+    const submitButton = document.getElementById("check-button");
+    const status = document.getElementById("status");
+    const checkedText = document.getElementById("checked-text");
+    const suggestionPanel = document.getElementById("suggestion-panel");
+    const suggestionTitle = document.getElementById("suggestion-title");
+    const suggestionList = document.getElementById("suggestion-list");
+    const noSuggestions = document.getElementById("no-suggestions");
+
+    function showSuggestions(word, suggestions) {
+      suggestionTitle.textContent = `Suggestions for “${word}”`;
+      suggestionList.replaceChildren();
+      noSuggestions.hidden = suggestions.length > 0;
+      for (const suggestion of suggestions) {
+        const item = document.createElement("li");
+        item.textContent = suggestion;
+        suggestionList.append(item);
+      }
+      suggestionPanel.hidden = false;
+    }
+
+    function renderSegments(segments) {
+      checkedText.replaceChildren();
+      for (const segment of segments) {
+        if (!Object.hasOwn(segment, "suggestions")) {
+          checkedText.append(document.createTextNode(segment.text));
+          continue;
+        }
+
+        const word = document.createElement("button");
+        word.type = "button";
+        word.className = "misspelling";
+        word.textContent = segment.text;
+        word.setAttribute("aria-label", `${segment.text}: show spelling suggestions`);
+        word.addEventListener("click", () => {
+          showSuggestions(segment.text, segment.suggestions);
+        });
+        checkedText.append(word);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      status.textContent = "Checking...";
+      suggestionPanel.hidden = true;
+
+      try {
+        const response = await fetch("/api/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: input.value })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "The text could not be checked.");
+        }
+        renderSegments(result.segments);
+        const count = result.segments.filter(
+          (segment) => Object.hasOwn(segment, "suggestions")
+        ).length;
+        status.textContent = count
+          ? `${count} likely spelling issue${count === 1 ? "" : "s"} found.`
+          : "No likely spelling errors found.";
+      } catch (error) {
+        status.textContent = error.message || "The text could not be checked.";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
