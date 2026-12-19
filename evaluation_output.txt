@@ -1,0 +1,27 @@
+﻿Evaluation set: 200 held-out sentences
+Non-target tokens are treated as correct; OOV tokens count as false positives.
+Real-word detection margin: 2.00
+Word-list-only baseline: (n=200)
+  Detection: accuracy=88.2%, precision=33.2%, recall=72.0%, F1=45.4%
+  Detection counts: TP=144 FP=290 FN=56 TN=2439
+  Correction: top-1=26.5%, top-3=37.0%
+  By error type:
+  homophone_a_series (n=20): detect P/R/F1=40.5%/75.0%/52.6%; correct top-1/top-3=75.0%/75.0%
+  homophone_h_series (n=20): detect P/R/F1=20.5%/45.0%/28.1%; correct top-1/top-3=40.0%/40.0%
+  homophone_s_series (n=20): detect P/R/F1=30.3%/50.0%/37.7%; correct top-1/top-3=50.0%/50.0%
+  in_vocabulary_collision (n=30): detect P/R/F1=0.0%/0.0%/0.0%; correct top-1/top-3=0.0%/0.0%
+  out_of_vocabulary (n=30): detect P/R/F1=48.4%/100.0%/65.2%; correct top-1/top-3=0.0%/0.0%
+  single_edit_ambiguous (n=40): detect P/R/F1=42.6%/100.0%/59.7%; correct top-1/top-3=12.5%/30.0%
+  two_character (n=40): detect P/R/F1=29.6%/100.0%/45.7%; correct top-1/top-3=37.5%/72.5%
+Word list + trigram model: (n=200)
+  Detection: accuracy=79.1%, precision=23.5%, recall=91.0%, F1=37.3%
+  Detection counts: TP=182 FP=593 FN=18 TN=2136
+  Correction: top-1=47.5%, top-3=66.5%
+  By error type:
+  homophone_a_series (n=20): detect P/R/F1=29.0%/90.0%/43.9%; correct top-1/top-3=90.0%/90.0%
+  homophone_h_series (n=20): detect P/R/F1=16.8%/85.0%/28.1%; correct top-1/top-3=80.0%/80.0%
+  homophone_s_series (n=20): detect P/R/F1=23.8%/75.0%/36.1%; correct top-1/top-3=75.0%/75.0%
+  in_vocabulary_collision (n=30): detect P/R/F1=25.3%/73.3%/37.6%; correct top-1/top-3=33.3%/53.3%
+  out_of_vocabulary (n=30): detect P/R/F1=26.3%/100.0%/41.7%; correct top-1/top-3=0.0%/0.0%
+  single_edit_ambiguous (n=40): detect P/R/F1=28.0%/100.0%/43.7%; correct top-1/top-3=40.0%/82.5%
+  two_character (n=40): detect P/R/F1=19.5%/100.0%/32.7%; correct top-1/top-3=50.0%/87.5%
